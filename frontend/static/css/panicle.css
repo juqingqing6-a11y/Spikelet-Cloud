@@ -1,0 +1,108 @@
+/* Single-sample plate. The surrounding application retains its shared navigation. */
+.panicle-workbench {
+    --ink: #222e25;
+    --forest: #254d37;
+    --paper: #fbf9f2;
+    --rule: #d7d7c8;
+    --gold: #906a31;
+    --muted: #5c685b;
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 26px clamp(24px, 3.1vw, 62px) 38px;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-ui);
+}
+.research-app .right-box:has(.panicle-workbench) { background: #fbf9f2 !important; }
+.panicle-workbench [hidden] { display: none !important; }
+.panicle-hero {
+    display: flex;
+    align-items: center;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    min-height: clamp(210px, 17vw, 266px);
+    padding: 32px clamp(26px, 3vw, 52px);
+    background: #153728;
+    border-bottom: 3px solid #ad9256;
+}
+.panicle-hero::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 0 33%;
+    background: linear-gradient(90deg, #153728 0%, #153728bd 14%, #15372814 41%, transparent 64%),
+                url("/static/image/a.webp") center 32% / cover no-repeat;
+}
+.panicle-hero-copy { max-width: 48%; color: #f1ede1; }
+.panicle-hero-copy p { margin: 0; line-height: 1.7; font-size: 14px; }
+.panicle-hero-copy .panicle-taxon { display: flex; align-items: baseline; gap: .25em; font: 18px Georgia, serif; color: #e0c894; }
+.panicle-taxon::before { content: ""; align-self: center; width: 27px; height: 1px; background: currentColor; margin-right: 8px; }
+.panicle-hero h1 { color: #fffbed; font: 500 clamp(40px, 3.8vw, 62px)/1.18 var(--font-display); letter-spacing: .035em; margin: 15px 0 14px; }
+html[lang="en"] .panicle-hero h1 { font: 400 clamp(36px, 3.4vw, 58px)/1.08 Georgia, serif; letter-spacing: -.03em; }
+.panicle-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: clamp(28px, 3.5vw, 64px); margin-top: 30px; }
+.has-count .panicle-layout { grid-template-columns: minmax(320px, .83fr) minmax(0, 1.45fr); }
+.panicle-layout h2 { color: var(--ink); font: 500 27px/1.25 var(--font-display); letter-spacing: .035em; margin: 0; padding: 0 0 13px; border-bottom: 2px solid #435846; }
+html[lang="en"] .panicle-layout h2 { font-family: Georgia, serif; letter-spacing: -.025em; }
+.panicle-step { padding: 17px 0 18px; border-bottom: 1px solid var(--rule); }
+.panicle-step h3 { display: flex; align-items: baseline; gap: 12px; font: 650 16px/1.5 var(--font-ui); margin: 0 0 10px; color: var(--ink); letter-spacing: 0; }
+.panicle-step h3 > span:first-child { font: italic 19px/1 Georgia, serif; color: #817c69; }
+.panicle-step h3 label { margin: 0; }
+[data-current="upload"] [data-step="upload"] h3 > span:first-child,
+[data-current="count"] [data-step="count"] h3 > span:first-child,
+[data-current="extract"] [data-step="extract"] h3 > span:first-child { color: var(--gold); text-decoration: underline; text-underline-offset: 4px; }
+.panicle-upload { position: relative; display: flex; align-items: center; gap: 16px; padding: 16px 18px; min-height: 79px; margin: 0; background: #edf0e5; border: 1px dashed #939f84; border-radius: 5px; cursor: pointer; transition: background-color .22s, border-color .22s; }
+.panicle-upload:hover, .panicle-upload:focus-within { border-color: var(--forest); background: #e5eadc; }
+.panicle-upload:focus-within { outline: 2px solid var(--forest); outline-offset: 2px; }
+.panicle-upload input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.panicle-upload-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: var(--forest); color: #fff; font: 23px/1 Georgia, serif; flex: none; }
+.panicle-upload-text { display: grid; min-width: 0; gap: 3px; }
+.panicle-upload-text strong { color: var(--forest); font-size: 15px; overflow-wrap: anywhere; }
+.panicle-upload-text small, .panicle-replace, #extract-tip, .task-status { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.panicle-upload-text small:empty, .task-status:empty { display: none; }
+.panicle-replace { color: var(--forest); margin-left: auto; white-space: nowrap; text-decoration: underline; }
+.panicle-upload img { width: 56px; height: 56px; object-fit: contain; }
+.panicle-workbench #options-form, .panicle-workbench #birthday { display: flex; gap: 12px; align-items: center; }
+.panicle-workbench #model { width: auto; min-width: 0; flex: 1; color: var(--ink) !important; background: #fffdf7 !important; border: 1px solid #b8beae !important; min-height: 39px; border-radius: 4px !important; padding: 6px 10px; }
+.panicle-workbench :is(#btn,.SortButton,#button1) { min-height: 39px; margin: 0; padding: 8px 16px; border-radius: 4px !important; font: 550 13px/1.5 var(--font-ui) !important; white-space: nowrap; }
+.panicle-workbench button:is(#btn,.SortButton,#button1):enabled { background: var(--forest) !important; border-color: var(--forest) !important; color: white !important; }
+.panicle-workbench button:is(#btn,.SortButton):disabled { background: #e5e5d9 !important; border-color: #d9dacc !important; color: #626b5c !important; }
+.task-status { margin-top: 8px; color: #475d43; overflow-wrap: anywhere; }
+.task-status button { background: transparent; color: inherit; border: 0; text-decoration: underline; }
+.detection-plate { margin: 0; }
+.plate-empty { display: flex; align-items: center; justify-content: flex-start; gap: 14px; padding: 23px 0; border-bottom: 1px solid var(--rule); color: var(--muted); font-size: 13px; }
+.plate-empty img { width: 33%; max-width: 146px; height: auto; }
+.has-count .plate-empty { display: none; }
+.panicle-workbench #pic:empty { display: none; }
+.panicle-workbench #pic button { display: block; width: 100%; padding: 8px; margin: 12px 0 0; border: 1px solid var(--rule); background: #f3f2e9; cursor: zoom-in; }
+.panicle-workbench #pic img { display: block; width: 100%; height: auto; max-height: min(58vh, 560px); object-fit: contain; }
+#plate-caption { display: flex; align-items: baseline; flex-wrap: wrap; gap: 5px 15px; padding: 11px 0; border-bottom: 1px solid var(--rule); color: var(--gold); font-size: 13px; }
+#caption-file { overflow-wrap: anywhere; }
+#plate-caption strong { margin-left: auto; color: var(--forest); white-space: nowrap; }
+.panicle-workbench :is(#result,#compeleteSum,.trait-bars,.trait-axis) { font-family: Consolas, monospace; font-variant-numeric: tabular-nums; }
+#grain-gallery { margin-top: 22px; }
+#grain-gallery h3 { color: var(--ink); margin-bottom: 9px; font: 600 17px var(--font-ui); }
+#grain-gallery #completey { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; max-height: 260px; overflow: auto; }
+#grain-gallery #completey img { max-width: 100%; }
+#trait-plots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(195px,100%),1fr)); gap: 20px; }
+#trait-plots figure { margin: 15px 0 4px; }
+#trait-plots figcaption { font: 500 13px var(--font-ui); }
+.trait-bars { display: flex; align-items: flex-end; gap: 3px; border-bottom: 1px solid var(--ink); margin-top: 8px; }
+.trait-bars div { flex: 1; text-align: center; font-size: 11px; }
+.trait-bars i { display: block; background: #677e59; }
+.trait-axis { display: flex; justify-content: space-between; font-size: 10px; color: var(--muted); }
+.panicle-workbench #loadCSV { margin-top: 15px; }
+.panicle-workbench #imageModal { position: fixed; inset: 0; width: fit-content; max-width: 94vw; max-height: 95vh; margin: auto; padding: 0; border: none; background: #17221a; }
+.panicle-workbench #imageModal::backdrop { background: #152019d9; }
+.panicle-workbench #modalImage { max-height: 90vh; max-width: 92vw; display: block; object-fit: contain; }
+.panicle-workbench #imageModal button { position: absolute; right: 7px; top: 7px; border: 0; background: #213629; color: white; font-size: 22px; width: 34px; height: 34px; }
+@media (max-width: 1050px) {
+    .panicle-layout, .has-count .panicle-layout { grid-template-columns: 1fr; }
+    .panicle-hero-copy { max-width: 67%; }
+}
+
+.research-app .fixed_index .panicle-nav-toggle { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; background: transparent; color: #526450; border: 0; cursor: pointer; }
+.panicle-nav-toggle::before { display: none; }
+.panicle-nav-toggle span { width: 14px; height: 10px; border-block: 1.5px solid currentColor; position: relative; }
+.panicle-nav-toggle span::after { content: ""; position: absolute; inset: 3px 0 auto; border-top: 1.5px solid currentColor; }
