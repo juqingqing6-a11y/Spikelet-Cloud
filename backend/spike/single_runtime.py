@@ -165,6 +165,11 @@ def count_view(request):
         image = request.FILES.get('file')
         if model not in MODELS or not image:
             raise JobError('请选择有效的图片和检测模型。')
+        from .upload_security import UploadRejected, validate_images
+        try:
+            validate_images([image], single=True)
+        except UploadRejected as exc:
+            raise JobError(str(exc), exc.status) from exc
         filename = str(image.name).replace('\\', '/').rsplit('/', 1)[-1]
         task_id = _task_id(request.POST.get('task_id'))
         job, fresh = JOBS.begin(owner, task_id, 'count', (model, filename))

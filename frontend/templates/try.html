@@ -3,9 +3,9 @@
 
 <head>
     <meta http-equiv="content-type" content="text/html; charset=utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 
-    <title>{% block title %}RGPAS · 稻穗表型分析{% endblock %}</title>
+    <title>{% block title %}{% endblock %}</title>
     <base href="/">
     {% block css %}
 
@@ -134,11 +134,9 @@
 
     </style>
 
-    <link rel="stylesheet" href="/static/css/research-theme.css?v=20261104-4">
-    <script src="/static/js/research-ui.js?v=20261104-4" defer></script>
 </head>
 
-<body class="research-ui research-app research-support">
+<body>
 
 <div class="container_one">
 
@@ -162,8 +160,7 @@
             <hr style="width: 100%;margin: 0">
         </div>
 
-        <div class="research-nav-label" data-ui-cn="研究工作台" data-ui-en="WORKSPACE">研究工作台</div>
-            <ul>
+        <ul>
             <li class="item" data-onclick="goToSpikeSum">
                 <i class="icon icon-file"></i>
                 穗粒计数
@@ -193,7 +190,6 @@
                 {{ username }}<span id="welcomeMessage" style="margin-left: 5px">欢迎您</span>
             </li>
         </ul>
-    <div class="research-sidebar-note">RICE GRAIN PHENOTYPING<br>CAS &amp; NAU</div>
     </div>
 
     <div class="right-box"

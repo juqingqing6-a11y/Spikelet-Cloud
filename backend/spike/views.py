@@ -91,14 +91,13 @@ from .batch_runtime import (
     result_payload, static_file_url,
 )
 from .db_runtime import run_db_worker
+from .upload_security import administrator_required
 logger = logging.getLogger("django.rgpas.batch")
-_ACTIVE_BATCHES = set()
-_ACTIVE_BATCHES_LOCK = threading.Lock()
+from .batch_progress import BatchProgress, BatchCancelled
+_BATCH_PROGRESS = BatchProgress()
 from django.http import StreamingHttpResponse
 
 # 简易线程安全的进度存储（按 session_key 存）
-_PROGRESS = {}
-_PROGRESS_LOCK = threading.Lock()
 
 def _ensure_session_key(request):
     sk = request.session.session_key
@@ -108,23 +107,13 @@ def _ensure_session_key(request):
     return sk
 
 def progress_set(session_key, **kwargs):
-    with _PROGRESS_LOCK:
-        now = time.time()
-        d = _PROGRESS.get(session_key, {})
-        d.update(kwargs)
-        d['ts'] = now
-        _PROGRESS[session_key] = d
-        for old_key, old_state in list(_PROGRESS.items()):
-            if old_state.get('done') and now - old_state.get('ts', now) > 3600:
-                _PROGRESS.pop(old_key, None)
+    _BATCH_PROGRESS.update(session_key, **kwargs)
 
 def progress_get(session_key):
-    with _PROGRESS_LOCK:
-        return _PROGRESS.get(session_key, {}).copy()
+    return _BATCH_PROGRESS.get(session_key)
 
 def progress_clear(session_key):
-    with _PROGRESS_LOCK:
-        _PROGRESS.pop(session_key, None)
+    _BATCH_PROGRESS.clear(session_key)
 
 
 ### 原始开始  ###
@@ -175,32 +164,11 @@ def login(request):
 from django.http import JsonResponse
 
 
-@csrf_exempt
 def forget(request):
-    if request.method == 'POST':
-        user = request.POST.get('username')
-        email = request.POST.get('email')
-
-        # 在数据库中查找匹配的用户记录
-        try:
-            user_record = User.objects.get(user=user, email=email)
-            password = user_record.password  # 获取用户密码
-
-            # 如果成功找到用户，可以返回一个成功的状态和密码
-            response_data = {
-                'success': True,
-                'password': password
-            }
-            return JsonResponse(response_data)
-        except User.DoesNotExist:
-            # 如果找不到匹配的用户记录，返回一个失败的状态和错误消息
-            response_data = {
-                'success': False,
-                'message': 'The user does not exist or the email address does not match!'
-            }
-            return JsonResponse(response_data)
-
-    return render(request, "login.html")
+    """Disable the legacy plaintext-password disclosure endpoint."""
+    if request.method == 'GET':
+        return render(request, "login.html")
+    return JsonResponse({'error': 'Password recovery is unavailable. Contact the administrator.'}, status=410)
 
 
 @csrf_exempt
@@ -247,7 +215,6 @@ def register(request):
     return JsonResponse(response_data)
 
 
-@csrf_exempt
 def index(request):
     # 检查用户是否已登录
     if 'user_info' in request.session:
@@ -257,30 +224,13 @@ def index(request):
     else:
         # 用户未登录，您可以选择如何处理，例如，重定向到登录页面
         return redirect('/')
-    if request.method == 'POST':
-        img = request.FILES.get('file')
-        option = request.POST.get('model')
-        img_path = os.path.join('media', img.name)
-        with open(img_path, 'wb') as f:
-            for chunk in img.chunks():
-                f.write(chunk)
-        if option == 'spike-yolo':
-            y_rf = 'spike-yolo'
-            return JsonResponse({'model_name': y_rf})
-        ####新增初始的yolov8s模型####
-        elif option == 'yolov8':
-            y_rf = 'yolov8'
-            return JsonResponse({'model_name': y_rf})
-        ####新增初始的yolov8s模型结束####
-        ####新增初始的yolov10s模型#####
-        elif option == 'yolov10':
-            y_rf = 'yolov10'
-            return JsonResponse({'model_name': y_rf})
-        ####新增初始的yolov10s模型结束#####
+    if request.method not in ('GET', 'HEAD'):
+        return JsonResponse({'error': 'Use the authenticated analysis endpoint.'}, status=405)
 
     return render(request, 'index.html', {'username': username, 'user_info': user_info})
 
 
+@administrator_required
 def user_show(request):
     data_list = User.objects.all()
     # 检查用户是否已登录
@@ -296,6 +246,7 @@ def user_show(request):
     return render(request, "user_show.html", {'username': username, "data_list": data_list,'user_info': user_info})
 
 
+@administrator_required
 def user_add(request):
     # username = request.session.get('username')
     user_info = request.session.get('user_info')
@@ -310,16 +261,21 @@ def user_add(request):
         return render(request, "user_add.html", {"error_msg": "以上信息均不可为空，请重新填写"})
     if eml:
         return render(request, "user_add.html", {"error_msg": "邮箱已存在"})
-    User.objects.create(user=user, password=password, email=email)
+    role_instance = Group.objects.get(role='1')
+    User.objects.create(user=user, password=password, email=email, role=role_instance)
     return redirect("/user_show/")
 
 
+@administrator_required
 def user_delete(request):
-    nid = request.GET.get('nid')
+    if request.method != 'POST':
+        return JsonResponse({'error': 'Only POST allowed.'}, status=405)
+    nid = request.POST.get('nid')
     models.User.objects.filter(id=nid).delete()
     return redirect("/user_show/")
 
 
+@administrator_required
 def user_edit(request, nid):
     if request.method == 'GET':
         user_info = request.session.get('user_info')
@@ -328,7 +284,10 @@ def user_edit(request, nid):
         return render(request, "user_edit.html", {'username': username, "data_list": data_list,'user_info': user_info})
     email = request.POST.get('email')
     password = request.POST.get('password')
-    models.User.objects.filter(id=nid).update(email=email, password=password)
+    changes = {'email': email}
+    if password:
+        changes['password'] = password
+    models.User.objects.filter(id=nid).update(**changes)
     return redirect("/user_show/")
 
 
@@ -969,36 +928,114 @@ _classifier_cache = {
 ### 将性状分析封装为函数 结束###
 
 
-from django.views.decorators.http import require_GET
+from django.views.decorators.http import require_GET, require_POST
 
 def _progress_key(request, task_id=None):
     task_id = task_id or request.GET.get('task_id', '')
     return _ensure_session_key(request) + ':' + task_id
 
 
+def _owned_batch_state(request, state):
+    info = request.session.get('user_info')
+    if isinstance(info, dict) and state.get('_owner') == (info.get('user'), str(info.get('role'))):
+        return state
+    return {}
+
+
+@require_POST
+def analyse_cancel(request):
+    info = request.session.get('user_info')
+    if not isinstance(info, dict) or not info.get('user'):
+        return JsonResponse({'error': '登录已过期，请重新登录。'}, status=401)
+    task = request.POST.get('task_id', '')
+    if not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', task):
+        return JsonResponse({'error': '任务编号无效。'}, status=400)
+    state = _BATCH_PROGRESS.request_cancel(_ensure_session_key(request), task,
+                                          (info['user'], str(info.get('role'))))
+    if state is None:
+        return JsonResponse({'error': '未找到当前会话的任务，请刷新页面核对。'}, status=404)
+    response = JsonResponse(_BATCH_PROGRESS.public(state), status=200 if state.get('done') else 202)
+    response['Cache-Control'] = 'private, no-store'
+    return response
+
+
+def _check_batch_cancel(key):
+    if progress_get(key).get('cancel_requested'):
+        raise BatchCancelled()
+
+
+@require_POST
+def analyse_reset(request):
+    info = request.session.get('user_info')
+    if not isinstance(info, dict) or not info.get('user'):
+        return JsonResponse({'error': '登录已过期，请重新登录。'}, status=401)
+    task = request.POST.get('task_id', '')
+    if not re.fullmatch(r'[A-Za-z0-9_-]{1,64}', task):
+        return JsonResponse({'error': '任务编号无效。'}, status=400)
+    status, state = _BATCH_PROGRESS.request_reset(_ensure_session_key(request), task,
+                                                 (info['user'], str(info.get('role'))))
+    if status == 'missing':
+        return JsonResponse({'error': '未找到当前会话的任务，请刷新页面核对。'}, status=404)
+    if status != 'reset':
+        return JsonResponse({'error': '当前批次仍在运行或已经更新，已恢复当前任务。',
+                             'active_task': _BATCH_PROGRESS.public(state)}, status=409)
+    if request.session.get('batch_task_id') == task:
+        for name in ['batch_task_id', 'batch_traits_folder', 'batch_image_ids']:
+            request.session.pop(name, None)
+    response = JsonResponse({'status': 'reset', 'task_id': task})
+    response['Cache-Control'] = 'private, no-store'
+    return response
+
+
+def _batch_cancelled(key, task_id, rows):
+    # Completed images already have matching rows, CSV and private download metadata.
+    progress_set(key, status='cancelled', phase='cancelled', done=True,
+                 results=list(rows), error='')
+    return JsonResponse(result_payload(rows, task_id, 'cancelled', done=True))
+
+
 @require_GET
 def analyse_status(request):
-    if not request.session.get('user_info'):
+    info = request.session.get('user_info')
+    if not isinstance(info, dict) or not info.get('user'):
         return JsonResponse({'error': '登录已过期，请重新登录。'}, status=401)
-    state = progress_get(_progress_key(request))
-    return JsonResponse(state or {'status': 'waiting', 'done': False})
+    session = _ensure_session_key(request)
+    task = request.GET.get('task_id')
+    state = (progress_get(_progress_key(request, task)) if task
+             else _BATCH_PROGRESS.discover(session))
+    state = _owned_batch_state(request, state)
+    # A reloaded page may have lost the original POST response. Restore only
+    # this session's latest completed batch, never an older tab's download.
+    latest_done = state.get('done') and _BATCH_PROGRESS.is_latest(session, state.get('task_id'))
+    if latest_done:
+        for key, value in state.get('_download', {}).items():
+            if request.session.get(key) != value:
+                request.session[key] = value
+    if state:
+        state['download_ready'] = bool(latest_done and state.get('_download', {}).get('batch_image_ids'))
+    response = JsonResponse(_BATCH_PROGRESS.public(state or {'status': 'waiting', 'done': False}))
+    response['Cache-Control'] = 'private, no-store'
+    return response
 
 
 @require_GET
 def analyse_progress(request):
-    if not request.session.get('user_info'):
+    info = request.session.get('user_info')
+    if not isinstance(info, dict) or not info.get('user'):
         return JsonResponse({'error': '登录已过期，请重新登录。'}, status=401)
     key = _progress_key(request)
     def event_stream():
         yield "event: ping\ndata: init\n\n"
         started = time.monotonic()
         last_version = None
+        last_sent = 0
         while True:
-            state = progress_get(key)
+            state = _owned_batch_state(request, progress_get(key))
             if state:
-                if state.get('ts') != last_version:
-                    yield "data: " + json.dumps(state, ensure_ascii=False) + "\n\n"
+                if state.get('ts') != last_version or time.monotonic() - last_sent >= 5:
+                    yield "data: " + json.dumps(_BATCH_PROGRESS.public(state), ensure_ascii=False) + "\n\n"
                     last_version = state.get('ts')
+                    last_sent = time.monotonic()
                 if state.get('done'):
                     break
             elif time.monotonic() - started > 60:
@@ -1013,7 +1050,6 @@ def analyse_progress(request):
     return response
 
 img_path = []
-@csrf_exempt
 def new_analyse(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'Only POST allowed'}, status=405)
@@ -1021,6 +1057,11 @@ def new_analyse(request):
     if not isinstance(user_info, dict) or not user_info.get('user'):
         return JsonResponse({'error': '登录已过期，请重新登录。'}, status=401)
     images = request.FILES.getlist('file')
+    from .upload_security import UploadRejected, validate_images
+    try:
+        validate_images(images)
+    except UploadRejected as exc:
+        return JsonResponse({'error': str(exc)}, status=exc.status)
     if not images:
         return JsonResponse({'error': '请选择要处理的图片。'}, status=400)
     model = request.POST.get('model')
@@ -1031,30 +1072,34 @@ def new_analyse(request):
         return JsonResponse({'error': '任务编号无效。'}, status=400)
     session_id = _ensure_session_key(request)
     key = _progress_key(request, task_id)
-    with _ACTIVE_BATCHES_LOCK:
-        if session_id in _ACTIVE_BATCHES:
-            return JsonResponse({'error': '当前会话已有批量任务正在执行，请等待完成。'}, status=409)
-        _ACTIVE_BATCHES.add(session_id)
+    claimed, existing = _BATCH_PROGRESS.claim(session_id, task_id, model, len(images),
+                                             owner=(user_info['user'], str(user_info.get('role'))))
+    if not claimed:
+        existing = _owned_batch_state(request, existing)
+        if not existing:
+            return JsonResponse({'error': '当前会话仍有其他登录身份的批量任务，请等待完成。'}, status=409)
+        return JsonResponse({'error': '当前会话已有批量任务正在执行，已恢复原任务进度。',
+                             'active_task': _BATCH_PROGRESS.public(existing)}, status=409)
     rows = []
     try:
-        progress_set(key, task_id=task_id, status='queued', phase='queued',
-                     current_file='', index=0, total=len(images), progress=0,
-                     results=[], error='', done=False)
-        with batch_slot():
+        with batch_slot(lambda: _check_batch_cancel(key)):
             try:
                 progress_set(key, status='running', phase='initializing')
                 response = _run_batch_analysis(request, key, images, model, task_id, rows)
                 progress_set(key, status='finished', phase='done', progress=100,
                              results=list(rows), done=True)
                 return JsonResponse(response)
+            except BatchCancelled:
+                return _batch_cancelled(key, task_id, rows)
             except Exception as exc:
                 # Finish cleanup before another queued batch can start.
                 return _batch_failure(request, key, task_id, rows, exc)
+    except BatchCancelled:
+        return _batch_cancelled(key, task_id, rows)
     except Exception as exc:
         return _batch_failure(request, key, task_id, rows, exc)
     finally:
-        with _ACTIVE_BATCHES_LOCK:
-            _ACTIVE_BATCHES.discard(session_id)
+        _BATCH_PROGRESS.release(session_id, task_id)
 
 
 def _batch_failure(request, key, task_id, rows, exc):
@@ -1137,6 +1182,10 @@ def _run_batch_analysis(request, session_key, images, model, task_id, completed_
     traits_output_folder = os.path.join(traits_full_output_folder, user_traits_folder)
     os.makedirs(traits_output_folder, exist_ok=True)
     request.session['batch_traits_folder'] = 'batch_traits/' + task_folder
+    progress_set(session_key, _download={
+        'batch_task_id': task_id, 'batch_traits_folder': 'batch_traits/' + task_folder,
+        'batch_image_ids': [],
+    })
 
 
     # 统一加载分类器（3个模型均需要）
@@ -1219,6 +1268,9 @@ def _run_batch_analysis(request, session_key, images, model, task_id, completed_
 
     # == 主循环：逐张处理 ==
     for idx, image in enumerate(images, start=1):         ### 新增实时更新分析图像名
+        # Finish the current image atomically before honoring cancellation.
+        # This avoids exporting half-written images or partial trait rows.
+        _check_batch_cancel(session_key)
 
         # 告诉前端：开始处理第 idx 张
         progress_set(session_key,
@@ -1533,6 +1585,11 @@ def _run_batch_analysis(request, session_key, images, model, task_id, completed_
         log_cuda_memory('image completed')
         progress_set(session_key,
                      results=list(completed_rows),
+                     _download={
+                         'batch_task_id': task_id,
+                         'batch_traits_folder': request.session['batch_traits_folder'],
+                         'batch_image_ids': list(image_ids),
+                     },
                      phase='done_one',
                      current_file=image.name,
                      progress=int(idx / total_files * 100))
@@ -1557,9 +1614,10 @@ def create_zip_file(folder_path, zip_name):
                 #            os.path.relpath(os.path.join(root, file),
                 #                            os.path.join(folder_path, '..')))
 
-def create_csv_file(folder_path, file_name, image_ids=None):
+def create_csv_file(folder_path, file_name, image_ids=None, stream=None):
     file_path = os.path.join(folder_path, file_name)
-    with open(file_path, 'w', newline='', encoding='utf-8') as csvfile:
+    from contextlib import nullcontext
+    with (nullcontext(stream) if stream is not None else open(file_path, 'w', newline='', encoding='utf-8')) as csvfile:
         writer = csv.writer(csvfile)
 
         header = [
@@ -1575,12 +1633,12 @@ def create_csv_file(folder_path, file_name, image_ids=None):
         data = Download.objects.all()
         if image_ids is not None:
             data = data.filter(image_id__in=image_ids)
-        data = data.order_by('image_id')
+        data = data.select_related('image').order_by('image_id', 'id')
         id_counter_dict = {}
 
         for item in data:
             if item.image_id:
-                pic = Batches.objects.get(pk=item.image_id).pic
+                pic = item.image.pic
                 pic_name = pic.split('.')[0]
                 if pic not in id_counter_dict:
                     id_counter_dict[pic] = 1
@@ -1616,53 +1674,54 @@ def create_csv_file(folder_path, file_name, image_ids=None):
     return file_path
                 
 from django.views.decorators.http import require_http_methods        
-@require_http_methods(["GET"])
+@require_http_methods(["GET", "HEAD"])
 def download(request):
-    ###新的代码（压缩本地文件夹）###
-
+    import io
+    from .batch_export import archive_for, ArchiveChanged, DETAIL_NAME
+    user_info = request.session.get('user_info')
+    if not isinstance(user_info, dict) or not user_info.get('user'):
+        return JsonResponse({'error': 'Authentication required.'}, status=401)
+    if request.method not in ('GET', 'HEAD'):
+        return JsonResponse({'error': 'Only GET and HEAD allowed.'}, status=405)
+    started = time.perf_counter()
     try:
-        get_today_date = datetime.today().strftime('%Y-%m-%d')
-
-        user_info = request.session.get('user_info')
-        username = user_info['user']
-
-        current_directory = os.path.dirname(os.path.abspath(__file__))
-        project_root = os.path.dirname(current_directory)
-        static_folder = os.path.join(project_root, 'static')
-
-        traits_full_output_folder = os.path.join(static_folder, 'batch_traits')
-        user_traits_folder = f"{username}_{get_today_date}"
-        traits_output_folder = os.path.join(traits_full_output_folder, user_traits_folder)
-        saved_folder = request.session.get('batch_traits_folder')
-        if saved_folder:
-            traits_output_folder = str((Path(static_folder) / saved_folder).resolve())
-            Path(traits_output_folder).relative_to(Path(traits_full_output_folder).resolve())
-
-        # 获取当前日期和时间
-        current_time = datetime.now().strftime("%Y-%m-%d-%H_%M")
-        # 创建性状 csv 文件
-        csv_file_name = f"{current_time}_TraitsOfCompleteSpikelets.csv"
-        image_ids = request.session.get('batch_image_ids')
-        if image_ids is None:
-            image_ids = list(Batches.objects.filter(user__user=username, user__role__role=user_info['role']).values_list('id', flat=True))
-        create_csv_file(traits_output_folder, csv_file_name, image_ids)
-
-        zip_name = f"{current_time}_BatchProcessTraits.zip"
-        # Each download gets an independent temporary stream. Closing the
-        # response removes the ZIP without deleting any analysis images.
-        zip_stream = tempfile.TemporaryFile()
-        try:
-            create_zip_file(traits_output_folder, zip_stream)
-            zip_stream.seek(0)
-            return FileResponse(zip_stream, as_attachment=True, filename=zip_name,
-                                content_type='application/zip')
-        except Exception:
-            zip_stream.close()
-            raise
-
-    except Exception as e:
+        project = Path(__file__).resolve().parent.parent
+        traits_root = (project / 'static' / 'batch_traits').resolve()
+        saved = request.session.get('batch_traits_folder')
+        if not saved or request.session.get('batch_image_ids') is None:
+            return JsonResponse({'error': 'No batch results are available in this session.'}, status=404)
+        folder = (project / 'static' / saved).resolve()
+        if folder == traits_root or not folder.is_relative_to(traits_root):
+            return JsonResponse({'error': 'Invalid batch result location.'}, status=403)
+        owned = Batches.objects.filter(user__user=user_info['user'], user__role__role=user_info['role'])
+        requested = request.session.get('batch_image_ids')
+        if requested is not None:
+            requested = [int(value) for value in requested]
+            image_ids = list(owned.filter(id__in=requested).values_list('id', flat=True))
+            if set(image_ids) != set(requested):
+                return JsonResponse({'error': 'Batch ownership could not be verified.'}, status=403)
+        else:
+            image_ids = list(owned.values_list('id', flat=True))
+        buffer = io.StringIO(newline='')
+        create_csv_file(folder, DETAIL_NAME, image_ids, stream=buffer)
+        path, token, cached = archive_for(folder, buffer.getvalue().encode('utf-8'),
+            project / 'runtime' / 'batch-download-cache',
+            [user_info['user'], str(user_info['role']), sorted(image_ids)], request.GET.get('archive'))
+        name = datetime.now().strftime('%Y-%m-%d-%H_%M') + '_BatchProcessTraits.zip'
+        response = FileResponse(path.open('rb'), as_attachment=True, filename=name, content_type='application/zip')
+        response['Cache-Control'] = 'private, no-store'
+        response['X-Batch-Download-Token'] = token
+        response['X-Batch-Archive-Cache'] = 'HIT' if cached else 'MISS'
+        response['Server-Timing'] = 'archive;dur=%.2f' % ((time.perf_counter() - started) * 1000)
+        return response
+    except ArchiveChanged as exc:
+        return JsonResponse({'error': str(exc)}, status=409)
+    except FileNotFoundError:
+        return JsonResponse({'error': 'Batch results no longer exist. Please run analysis again.'}, status=404)
+    except Exception:
         logger.exception('Failed to export batch traits')
-        return HttpResponse("Error occurred while creating or sending the zip file.", status=500)
+        return JsonResponse({'error': 'Could not prepare the result ZIP.'}, status=500)
+
 
 def downloadTestimage(request):
 
@@ -1777,7 +1836,8 @@ def downloadSingle(request):
     return response
 
 def upload(request):
-    return render(request, "upload.html")
+    """Retired demo endpoint: never accept or expose an upload form."""
+    return HttpResponse("This legacy upload endpoint has been retired.", status=410)
 
 
 def entity(request):
@@ -1787,7 +1847,6 @@ def entity(request):
 from django.shortcuts import render
 from .models import Detection
 
-@csrf_exempt
 def test(request):
     from .single_runtime import count_view
     return count_view(request)

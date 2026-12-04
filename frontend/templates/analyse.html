@@ -3,7 +3,7 @@
 
 <head>
     <meta http-equiv="content-type" content="text/html; charset=utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 
     <title>批量处理</title>
     <base href="/">
@@ -384,12 +384,31 @@
             white-space: nowrap;
         }
 
+
+        .batch-timing { --batch-progress-green: #3d7838; width: min(420px, 75vw); color: #252a25; margin-top: 0; }
+        .batch-time-pair { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
+        .batch-time-value { font-size: 14px; font-weight: 600; }
+        .batch-time-label { display: inline; font-size: 14px; font-weight: 600; margin-right: 4px; }
+        .batch-time-track { position: relative; height: 2px; background: #dce3dc; margin: 14px 0; }
+        #batchTimeFill { height: 100%; background: var(--batch-progress-green); transform: scaleX(0); transform-origin: left; transition: transform .6s linear; }
+        #batchTimeDot { position: absolute; top: 50%; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--batch-progress-green); border: 2px solid white; transform: translate(-50%, -50%); transition: left .6s linear; }
+        .batch-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        #batchTimeDetail { font-size: 14px; line-height: 1.6; }
+        #batchTimeNote { font-size: 12px; color: #526456; margin-top: 8px; }
+        #batchTimingSummary { margin: 12px 0; color: #254b29; font-variant-numeric: tabular-nums; }
+        .batch-cancel-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+        .batch-cancel-button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--batch-progress-green); border-radius: 5px; background: #eef6eb; color: #315f2c; cursor: pointer; font-size: 14px; }
+        .batch-cancel-button:hover:not(:disabled) { background: #e1f0de; }
+        .batch-cancel-button:active:not(:disabled) { background: #d6e8d2; }
+        .batch-cancel-button:focus-visible { outline: 2px solid #3d7838; outline-offset: 3px; }
+        .batch-cancel-button:disabled { opacity: .65; cursor: wait; }
+        .loading-content { max-width: calc(100vw - 32px); box-sizing: border-box; }
+        #currentImageName { white-space: normal; overflow-wrap: anywhere; max-width: min(420px, 75vw); }
+        @media (prefers-reduced-motion: reduce) { #batchTimeFill, #batchTimeDot { transition: none; } .spinner { animation: none; } }
     </style>
-    <link rel="stylesheet" href="/static/css/research-theme.css?v=20261104-6">
-    <script src="/static/js/research-ui.js?v=20261104-6" defer></script>
 </head>
 
-<body class="research-ui research-app research-batch">
+<body>
     <div class="container_one">
 
 
@@ -411,7 +430,6 @@
                 </span>
                 <hr style="width: 100%;margin: 0">
             </div>
-            <div class="research-nav-label" data-ui-cn="研究工作台" data-ui-en="WORKSPACE">研究工作台</div>
             <ul>
                 <li class="item" data-onclick="goToSpikeSum">
                     <i class="icon icon-file"></i>穗粒计数
@@ -449,9 +467,7 @@
                     {{ username }}<span id="welcomeMessage" style="margin-left: 5px">欢迎您</span>
                 </li>
             </ul>
-        {% include "partials/research-field-notes.html" %}
-    <div class="research-sidebar-note">RICE GRAIN PHENOTYPING<br>CAS &amp; NAU</div>
-    </div>
+        </div>
         <div class="right-box"
              style="width: 100%;height:100%;display: flex; flex-direction: column;background-color: white">
             <div style="position: fixed; top: 0; left: 280px; width: 100%; height: 52px; background-color: #e9ecef; margin-left: 2px;z-index: 999"
@@ -498,11 +514,10 @@
 
                 </div>
             </div>
-            <div class="research-workspace" style="background-color: white;width: auto;margin-top: 52px">
-                {% include "partials/research-heading.html" with research_title_cn="批量图像分析" research_title_en="Batch analysis" research_description_cn="按文件夹导入稻穗图像，集中分析与导出表型数据。" research_description_en="Import a folder. Analyse your collection. Export the traits." research_mode_cn="批量分析" research_mode_en="BATCH WORKFLOW" %}
+            <div style="background-color: white;width: auto;margin-top: 52px">
 
                 <div class="col-md-12" style="margin-top: 30px;">
-                    <div class="row workflow-row workflow-primary">
+                    <div class="row">
                         <div class="col-md-9">
                             <div class="card">
                                 <div class="card-header" style="display: flex;height: 50px;background-color: #9BCD9B">
@@ -542,7 +557,7 @@
                             </div>
                         </div>
 
-                        <div class="col-md-3 research-batch-model">
+                        <div class="col-md-3">
                             <div class="card">
                                 <div class="card-header" style="display: flex;height: 50px;background-color: #9BCD9B">
                                     <div style="height: 50px;color: black;letter-spacing: 1px;font-weight: 540;font-size: 16px" id="header2">2. 选择适当的AI模型:</div>
@@ -576,8 +591,8 @@
 
                     </div>
                 </div>
-            <div class="col-md-12 research-workspace research-batch-results" style="margin-top: 30px;height: 500px;flex: 0">
-                <div class="row workflow-row workflow-secondary">
+            <div class="col-md-12" style="margin-top: 30px;height: 500px;flex: 0">
+                <div class="row">
                     <div class="col-md-2" style="height: 450px">
                         <div class="card">
                             <div class="card-header" style="letter-spacing: 1px;background-color: #9BCD9B" id="header3">3. 批量分析:</div>
@@ -621,14 +636,23 @@
                                     <div id="progressContainer" style="display: none;">
                                         <div class="loading-overlay">
                                             <div class="loading-content">
-                                                <div class="loading-spinner">
-                                                    <div class="spinner"></div>
+                                                <div id="currentImageName" class="batch-sr-only" role="status"></div>
+                                                <div class="batch-timing">
+                                                    <div class="batch-time-pair">
+                                                        <div><div id="batchElapsedLabel" class="batch-time-label">已用时间</div><span id="batchElapsed" class="batch-time-value">00:00</span></div>
+                                                        <div style="text-align:right"><div id="batchTotalLabel" class="batch-time-label">预计总时间</div><span id="batchEstimatedTotal" class="batch-time-value">--:--</span></div>
+                                                    </div>
+                                                    <div id="batchTimeBar" class="batch-time-track" role="progressbar" aria-label="批量处理进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="batchTimeFill"></div><span id="batchTimeDot" aria-hidden="true"></span></div>
+                                                    <div id="batchTimeDetail"></div>
+                                                    <div id="batchTaskNotice" role="status" aria-live="polite" style="font-size:13px;line-height:1.6;margin-top:8px;overflow-wrap:anywhere" hidden></div>
+                                                    <div id="batchTimeNote" class="batch-sr-only">预计时间会根据实际处理速度调整。</div>
+                                                    <div class="batch-cancel-actions"><button id="batchCancelButton" class="batch-cancel-button" type="button" aria-describedby="batchTaskNotice" disabled hidden>取消任务</button></div>
                                                 </div>
-                                                <div id="currentImageName" style="margin-top: 10px; font-size: 14px; text-align: center;">Processing: </div>
                                             </div>
                                         </div>
                                     </div>
                                     <!-- progressbar end -->
+                                    <div id="batchTimingSummary" role="status" hidden></div>
 
                                     <!-- <div id="infoBox" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
                                         background-color: white; padding: 100px; border: 5px solid #ccc; border-radius: 5px; z-index: 1000;
@@ -636,14 +660,13 @@
                                         <p>This task will take several minutes to accomplish.</p>
                                     </div> -->
 
-                                    <form method="post" enctype="multipart/form-data" style="float: left;margin-top: 20px" id="reset_div">
-                                        {% csrf_token %}
-                                        <button onclick="location.reload()" value="重置" class="button1" id="set"
+                                    <div style="float: left;margin-top: 20px" id="reset_div">
+                                        <button type="button" value="重置" class="button1" id="set"
                                                 style="width: 300px;background-color: #e4453d;color: white; height: 45px;
                                                 display: flex; align-items: center; justify-content: center; text-align: center; margin-left: 45px; margin-top: 90px">
                                             <i class="icon ion-ios-refresh-outline" ></i><span id="reset" style="margin-left: 8px">重置</span>
                                         </button>
-                                    </form>
+                                    </div>
 
                                 </form>
                             </div>
@@ -694,7 +717,7 @@
                 </div>
             </div>
 
-            <div class="research-footer" style="position: fixed; bottom: 0; width:100%; height: 65px; background-color: white; display: flex; align-items: center; justify-content: flex-start;
+            <div style="position: fixed; bottom: 0; width:100%; height: 65px; background-color: white; display: flex; align-items: center; justify-content: flex-start;
                 color: black; font-size: 14px;">
                 <div style="margin-left: 30%; display: flex; align-items: center;">
                     <img src="../static/image/logo.png" style="width: auto; height: 100%;">
@@ -1072,6 +1095,8 @@
         window.RGPAS_BATCH = {
             analyseUrl: "{% url 'upload-image' %}",
             progressUrl: "{% url 'analyse-progress' %}",
+            cancelUrl: "{% url 'analyse-cancel' %}",
+            resetUrl: "{% url 'analyse-reset' %}",
             statusUrl: "{% url 'analyse-status' %}"
         };
         function updateResults(data) {
@@ -1212,7 +1237,8 @@
             tableContainer.appendChild(table);
         }
     </script>
-    <script src="/static/js/batch_analysis.js"></script>
+    <script src="/static/js/batch_timing.js?v=20261119-cancel1"></script>
+    <script src="/static/js/batch_analysis.js?v=20261119-connection1"></script>
     
     <script>
         // 获取图标、左侧导航栏元素和图标文本容器
@@ -1274,49 +1300,7 @@
         }
     </script>
 
-    <script>
-        function downloadCSV(event){
-            if (event) { event.preventDefault(); }
-
-            // 获取当前日期和时间（格式为 "YYYY-MM-DD-HH_MM"）
-            let now = new Date();
-            let year = now.getFullYear();
-            let month = String(now.getMonth() + 1).padStart(2, '0'); // 月份从 0 开始，需要加 1
-            let day = String(now.getDate()).padStart(2, '0');
-            let hours = String(now.getHours()).padStart(2, '0');
-            let minutes = String(now.getMinutes()).padStart(2, '0');
-            let currentTime = `${year}-${month}-${day}-${hours}_${minutes}`;
-
-            $.ajax({
-                url: "/download/",  // 后端视图的URL
-                method: "GET",
-                // #dataType: "text",    原始的代码
-                xhrFields:{
-                    responseType: 'blob'     //强制jQuery处理二进制数据 对应原始代码的 dataType: "text"
-                },
-                success: function(data) {
-                    // 创建一个临时链接并模拟点击来下载文件
-                    // let blob = new Blob([data], { type: "text/csv" });   //更改下载的type (原始的代码)
-                    //let blob = new Blob([data], { type: "application/zip" });   //   原始的代码
-                    //let url = window.URL.createObjectURL(blob);                 //   原始的代码
-                    let url = window.URL.createObjectURL(data);  //新的代码
-                    let a = document.createElement("a");
-                    a.href = url;
-                    // a.download = "batches_data.csv";    //更改下载的文件名  初始为下载的是csv表格 (原始的代码)
-                    a.download = `${currentTime}_BatchProcessTraits.zip`;    //更改下载的文件名  现在下载的是zip压缩包
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);   //增加的
-                    setTimeout(function () { window.URL.revokeObjectURL(url); }, 1000);
-                },
-                error: function () {
-                    alert(localStorage.getItem('language') === 'en' ?
-                        'Download failed. Check the network request and server log.' :
-                        '下载失败，请检查网络请求和服务器日志。');
-                }
-            });
-        }
-    </script>
+    <script src="/static/js/batch_download.js?v=20261118"></script>
 
     <script>
         $(document).ready(function() {

@@ -36,6 +36,8 @@ urlpatterns = [
     path('sort/', views.sort),
     path('analyse/', views.new_analyse, name='upload-image'),   
     path('analyse/status/', views.analyse_status, name='analyse-status'),
+    path('analyse/cancel/', views.analyse_cancel, name='analyse-cancel'),
+    path('analyse/reset/', views.analyse_reset, name='analyse-reset'),
     path('analyse/progress/', views.analyse_progress, name='analyse-progress'),  # ★ 新增 SSE 端点
     path('upload/', views.upload),
     path('entity/', views.entity),

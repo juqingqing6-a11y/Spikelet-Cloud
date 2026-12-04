@@ -65,6 +65,16 @@
     "name": "analyse-status"
   },
   {
+    "path": "/analyse/cancel/",
+    "view": "views.analyse_cancel",
+    "name": "analyse-cancel"
+  },
+  {
+    "path": "/analyse/reset/",
+    "view": "views.analyse_reset",
+    "name": "analyse-reset"
+  },
+  {
     "path": "/analyse/progress/",
     "view": "views.analyse_progress",
     "name": "analyse-progress"

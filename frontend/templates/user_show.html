@@ -3,9 +3,9 @@
 
 <head>
     <meta http-equiv="content-type" content="text/html; charset=utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 
-    <title>{% block title %}RGPAS · 稻穗表型分析{% endblock %}</title>
+    <title>{% block title %}{% endblock %}</title>
     <base href="/">
     {% block css %}
 
@@ -127,11 +127,9 @@
 
     </style>
 
-    <link rel="stylesheet" href="/static/css/research-theme.css?v=20261104-4">
-    <script src="/static/js/research-ui.js?v=20261104-4" defer></script>
 </head>
 
-<body class="research-ui research-app research-support">
+<body>
 
 <div class="container_one">
 
@@ -150,8 +148,7 @@
             <hr style="width: 100%;margin: 0">
         </div>
 
-        <div class="research-nav-label" data-ui-cn="研究工作台" data-ui-en="WORKSPACE">研究工作台</div>
-            <ul>
+        <ul>
             <li class="item" data-onclick="goToSpikeSum">
                 <i class="icon icon-file" style="color: white"></i>穗粒计数
             </li>
@@ -189,7 +186,6 @@
                 {{ username }}<span id="welcomeMessage" style="margin-left: 5px">欢迎您</span>
             </li>
         </ul>
-    <div class="research-sidebar-note">RICE GRAIN PHENOTYPING<br>CAS &amp; NAU</div>
     </div>
 
     <div class="right-box"
@@ -263,7 +259,7 @@
                         {#                    采用的是forloop.counter这个django内置的循环变量#}
                         <td>{{ data.user }}</td>
                         <td>{{ data.email }}</td>
-                        <td>{{ data.password }}</td>
+                        <td>********</td>
 {#                        <td>{{ user_info.role }}</td>#}
                         <td data-role-id="{{ data.role_id }}" class="role">
                             {% if data.role_id == 1 %}
@@ -280,9 +276,9 @@
                                     <button type="button" class="btn btn-success btn-sm">编辑</button>
                                 </a>
 
-                                <a class="" href="/user_delete/?nid={{ data.id }}">
+                                <form method="post" action="/user_delete/" style="display:inline">{% csrf_token %}<input type="hidden" name="nid" value="{{ data.id }}"><button type="submit" style="border:0;background:none;padding:0">
                                     <button type="button" class="btn btn-danger btn-sm">删除</button>
-                                </a>
+                                </button></form>
 {#                                <a class="" href="/try/?nid={{ data.id }}">#}
 {#                                    <button type="button" class="btn btn-primary btn-sm">查看</button>#}
 {#                                </a>#}
@@ -295,7 +291,7 @@
             </table>
         </div>
 
-        <div class="research-footer" style="position: fixed; bottom: 0; width:100%; height: 65px; background-color: white; display: flex; align-items: center; justify-content: flex-start;
+        <div style="position: fixed; bottom: 0; width:100%; height: 65px; background-color: white; display: flex; align-items: center; justify-content: flex-start;
                 color: black; font-size: 14px;">
                 <div style="margin-left: 30%; display: flex; align-items: center;">
                 <img src="../static/image/logo.png" style="width: auto; height: 100%;">

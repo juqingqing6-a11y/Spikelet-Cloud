@@ -77,10 +77,20 @@ def predict_cached(factory, weights, source, project, name, *, return_details=Fa
         return DetectionOutput(number, str(save_dir), str(image_path))
 
 @contextmanager
-def batch_slot():
-    """Serialize batch jobs without blocking status requests."""
-    with BATCH_LOCK:
+def batch_slot(check_cancel=None):
+    """Serialize batches; a cancelled waiter can exit without acquiring GPU work."""
+    acquired = False
+    try:
+        while not acquired:
+            if check_cancel:
+                check_cancel()
+            acquired = BATCH_LOCK.acquire(timeout=0.25)
+        if check_cancel:
+            check_cancel()
         yield
+    finally:
+        if acquired:
+            BATCH_LOCK.release()
 
 def static_file_url(path, static_root, base_url="/static/"):
     relative = Path(path).resolve().relative_to(Path(static_root).resolve())

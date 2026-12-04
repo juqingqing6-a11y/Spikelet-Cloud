@@ -1,0 +1,28 @@
+{
+  "date": "2026-12-04",
+  "scope": "Isolated local handoff; no live server check or GPU inference",
+  "django_check": "passed",
+  "unit_tests": {
+    "passed": 52,
+    "failed": 0,
+    "skipped": 0,
+    "database": "isolated SQLite test DB"
+  },
+  "javascript_syntax": [
+    "single_analysis.js",
+    "batch_analysis.js",
+    "batch_timing.js",
+    "batch_download.js"
+  ],
+  "changed_python_ast": "passed",
+  "secret_pattern_scan": "passed for changed files; not a host security audit",
+  "backend_source_differences_retained": [
+    "spike_test/settings_base.py",
+    "spike_test/settings_test.py"
+  ],
+  "verification_limits": [
+    "No new live GPU test",
+    "No production deployment",
+    "Historical browser fault tests were not rerun"
+  ]
+}
