@@ -385,7 +385,7 @@
         }
 
     </style>
-    <link rel="stylesheet" href="/static/css/research-theme.css?v=20261207">
+    <link rel="stylesheet" href="/static/css/research-theme.css?v=20261207-nav">
     <script src="/static/js/research-ui.js?v=20261104-6" defer></script>
 </head>
 
@@ -425,29 +425,7 @@
                     <i class="icon icon-search" style="color: white"></i>种子资源库
                 </li>
 
-                {% if user_info.role == '0' %}
-                    <li class="item " data-onclick="goToUserCenter">
-                        <i class="icon icon-like"></i>用户中心
-                    </li>
-                {% elif user_info.role == '1' %}
-                    <li class="item " data-onclick="goToUserCenter">
-                        <i class="icon icon-like"></i>个人中心
-                    </li>
-                {% endif %}
-                <li class="item " data-onclick="goToGrainClassification">
-                    <i class="icon icon-vault"></i>使用手册
-                </li>
-
-                <li class="item" onclick="downloadTestImage()">
-                    <i class="icon icon-favorite" style="color: white"></i>下载测试数据
-                </li>
-
-                <hr>
-
-                <li id="testAlert">
-                    <i class="icon icon-gear"></i>
-                    {{ username }}<span id="welcomeMessage" style="margin-left: 5px">欢迎您</span>
-                </li>
+                {% include "partials/research-account-nav.html" with section="" %}
             </ul>
         {% include "partials/research-field-notes.html" %}
     <div class="research-sidebar-note">RICE GRAIN PHENOTYPING<br>CAS &amp; NAU</div>
@@ -725,9 +703,6 @@
             switchToChinese();
         }
         function switchToEnglish() {
-            let testAlertElement = document.getElementById('testAlert');
-            let username = "{{ username }}"; // 用实际的用户名替换这里的占位符
-            testAlertElement.innerHTML = `<i class="icon icon-gear" style="color: white"></i> <span id="welcomeMessage" style="margin-right: 5px">欢迎您</span>${username}`;
             let english = document.getElementById('english');
             english.style.textDecoration = 'underline';
              english.style.color = '	#0000FF';
@@ -864,9 +839,6 @@
 
             // 添加类似的函数，用于切换回中文
         function switchToChinese() {
-            let testAlertElement = document.getElementById('testAlert');
-            let username = "{{ username }}"; // 用实际的用户名替换这里的占位符
-            testAlertElement.innerHTML = `<i class="icon icon-gear" style="color: white"></i>${username} <span id="welcomeMessage" style="margin-left: 5px">Welcome user</span> `;
             let english = document.getElementById('english');
             english.style.textDecoration = 'none';
             english.style.color = '#009ACD';
@@ -1243,35 +1215,7 @@
         });
     </script>
 
-    <script>
-    function downloadTestImage() {
-        let e = window.event || arguments[0];
-            e.preventDefault();
-            $.ajax({
-                url: "downloadTestimage/",  // 后端视图的URL
-                method: "GET",
-                // #dataType: "text",    原始的代码
-                xhrFields:{
-                    responseType: 'blob'     //强制jQuery处理二进制数据 对应原始代码的 dataType: "text"
-                },
-                success: function(data) {
-                    // 创建一个临时链接并模拟点击来下载文件
-                    // let blob = new Blob([data], { type: "text/csv" });   //更改下载的type (原始的代码)
-                    //let blob = new Blob([data], { type: "application/zip" });   //   原始的代码
-                    //let url = window.URL.createObjectURL(blob);                 //   原始的代码
-                    let url = window.URL.createObjectURL(data);  //新的代码
-                    let a = document.createElement("a");
-                    a.href = url;
-                    // a.download = "batches_data.csv";    //更改下载的文件名  初始为下载的是csv表格 (原始的代码)
-                    a.download = "TestImages.zip";    //更改下载的文件名  现在下载的是zip压缩包
-                    document.body.appendChild(a);
-                    a.click();
-                    document.body.removeChild(a);   //增加的
-                    window.URL.revokeObjectURL(url);
-                }
-            });
-        }
-    </script>
+
 
     <script>
         function downloadCSV(event){

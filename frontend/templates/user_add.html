@@ -24,7 +24,7 @@
 {% endblock %}
 {% block ul %}
     <ul>
-        <li class="item active" data-onclick="goToSpikeSum">
+        <li class="item" data-onclick="goToSpikeSum">
             <i class="icon icon-file" style="color: white"></i>穗粒计数
         </li>
 
@@ -36,30 +36,7 @@
             <i class="icon icon-search" style="color: white"></i>种子资源库
         </li>
 {#                <p>{{ role }}</p>#}
-        {% if user_info.role == '0' %}
-            <li class="item" data-onclick="goToUserCenter">
-                <i class="icon icon-like" style="color: white"></i>用户中心
-
-            </li>
-        {% elif user_info.role == '1' %}
-            <li class="item" data-onclick="goToUserCenter">
-                <i class="icon icon-like" style="color: white"></i>个人中心
-            </li>
-        {% endif %}
-
-        <li class="item " data-onclick="goToGrainClassification">
-            <i class="icon icon-vault"></i>使用手册
-        </li>
-
-        <li class="item" onclick="downloadTestImage()">
-            <i class="icon icon-favorite" style="color: white"></i>下载测试数据
-        </li>
-        <hr>
-
-        <li>
-            <i class="icon icon-gear"></i>
-            {{ username }}欢迎您!
-        </li>
+        {% include "partials/research-account-nav.html" with section="account" %}
     </ul>
 {% endblock %}
 {% block content %}

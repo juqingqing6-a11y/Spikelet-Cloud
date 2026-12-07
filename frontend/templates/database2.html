@@ -423,7 +423,7 @@
 
 
     </style>
-    <link rel="stylesheet" href="/static/css/research-theme.css?v=20261207">
+    <link rel="stylesheet" href="/static/css/research-theme.css?v=20261207-nav">
     <script src="/static/js/research-ui.js?v=20261104-4" defer></script>
 </head>
 
@@ -465,32 +465,7 @@
                     <i class="icon icon-search" style="color: white"></i>种子资源库
                 </li>
 {#                <p>{{ role }}</p>#}
-                {% if user_info.role == '0' %}
-                    <li class="item" data-onclick="goToUserCenter">
-                        <i class="icon icon-like" style="color: white"></i>用户中心
-
-                    </li>
-                {% elif user_info.role == '1' %}
-                    <li class="item" data-onclick="goToUserCenter">
-                        <i class="icon icon-like" style="color: white"></i>个人中心
-                    </li>
-                {% endif %}
-
-                <li class="item " data-onclick="goToGrainClassification">
-                    <i class="icon icon-vault"></i>使用手册
-                </li>
-
-                <li class="item" onclick="downloadTestImage()">
-                    <i class="icon icon-favorite" style="color: white"></i>下载测试数据
-                </li>
-
-                <hr>
-
-                <li id="testAlert">
-                    <i class="icon icon-gear" style="color: white"></i>
-                    {{ username }}<span id="welcomeMessage" style="margin-left: 5px">欢迎您</span>
-                </li>
-
+                {% include "partials/research-account-nav.html" with section="" %}
             </ul>
         {% endblock %}
 
@@ -884,9 +859,6 @@
         chinese.style.color = '#009ACD';
         let setLeft = document.getElementById('setLeft');
         setLeft.style.width = '970px';
-        let testAlertElement = document.getElementById('testAlert');
-        let username = "{{ username }}"; // 用实际的用户名替换这里的占位符
-        testAlertElement.innerHTML = `<i class="icon icon-gear" style="color: white"></i> <span id="welcomeMessage" style="margin-right: 5px">欢迎您</span>${username}`;
 
         // 定义一个对象，将中文和对应的英文文本映射起来
         let translationMap = {
@@ -991,9 +963,6 @@
 
     // 添加类似的函数，用于切换回中文
     function switchToChinese() {
-        let testAlertElement = document.getElementById('testAlert');
-        let username = "{{ username }}"; // 用实际的用户名替换这里的占位符
-        testAlertElement.innerHTML = `<i class="icon icon-gear" style="color: white"></i>${username} <span id="welcomeMessage" style="margin-left: 5px">Welcome user</span> `;
         let english = document.getElementById('english');
         english.style.textDecoration = 'none';
         english.style.color = '#009ACD';

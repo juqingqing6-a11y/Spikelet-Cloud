@@ -301,15 +301,15 @@ def user_add(request):
     user_info = request.session.get('user_info')
     username = user_info['user']
     if request.method == 'GET':
-        return render(request, "user_add.html", {'username': username})
+        return render(request, "user_add.html", {'username': username, 'user_info': user_info})
     user = request.POST.get('user')
     password = request.POST.get('password')
     email = request.POST.get('email')
     eml = models.User.objects.filter(email=email)
     if email == "" or password == "" or user == "":
-        return render(request, "user_add.html", {"error_msg": "以上信息均不可为空，请重新填写"})
+        return render(request, "user_add.html", {"username": username, "user_info": user_info, "error_msg": "以上信息均不可为空，请重新填写"})
     if eml:
-        return render(request, "user_add.html", {"error_msg": "邮箱已存在"})
+        return render(request, "user_add.html", {"username": username, "user_info": user_info, "error_msg": "邮箱已存在"})
     User.objects.create(user=user, password=password, email=email)
     return redirect("/user_show/")
 
@@ -1665,19 +1665,14 @@ def download(request):
         return HttpResponse("Error occurred while creating or sending the zip file.", status=500)
 
 def downloadTestimage(request):
-
+    archive = Path(settings.BASE_DIR) / "TestImages.zip"
     try:
+        stream = archive.open("rb")
+    except FileNotFoundError:
+        return HttpResponse("测试数据包尚未安装。 / Test image archive is unavailable.", status=404,
+                            content_type="text/plain; charset=utf-8")
+    return FileResponse(stream, as_attachment=True, filename=archive.name, content_type="application/zip")
 
-        zip_name = "TestImages.zip"
-        response = HttpResponse(FileWrapper(open(zip_name, 'rb')), content_type='application/zip')
-        response['Content-Disposition'] = f'attachment; filename="{os.path.basename(zip_name)}"'
-        response['Content-Length'] = os.path.getsize(zip_name)
-
-        return response
-
-    except Exception as e:
-        # 这里可以根据需要记录日志或进行错误处理
-        return HttpResponse("Error occurred while creating or sending the zip file.", status=500)
 
 def downloadwhole(request, image_name):
 

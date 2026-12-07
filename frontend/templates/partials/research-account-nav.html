@@ -1,0 +1,24 @@
+{% if user_info.role == '0' or user_info.role == '1' %}
+<li class="item sidebar-link{% if section == 'account' %} active{% endif %}">
+    <a href="{% if user_info.role == '0' %}/user_show/{% else %}/user_single/{% endif %}"{% if section == 'account' %} aria-current="page"{% endif %}>
+        <i class="icon icon-like" aria-hidden="true"></i>
+        {% if user_info.role == '0' %}<span data-ui-cn="用户中心" data-ui-en="User settings">用户中心</span>{% else %}<span data-ui-cn="个人中心" data-ui-en="User center">个人中心</span>{% endif %}
+    </a>
+</li>
+{% endif %}
+<li class="item sidebar-link{% if section == 'manual' %} active{% endif %}">
+    <a href="/use/"{% if section == 'manual' %} aria-current="page"{% endif %}>
+        <i class="icon icon-vault" aria-hidden="true"></i>
+        <span data-ui-cn="使用手册" data-ui-en="User manual">使用手册</span>
+    </a>
+</li>
+<li class="item sidebar-link">
+    <a href="{% url 'downloadTestimage' %}">
+        <i class="icon icon-favorite" aria-hidden="true"></i>
+        <span data-ui-cn="下载测试数据" data-ui-en="Download test images">下载测试数据</span>
+    </a>
+</li>
+<hr>
+<li id="testAlert" class="sidebar-identity">
+    <span data-ui-cn="已登录" data-ui-en="Signed in as">已登录</span> {{ username }}
+</li>
