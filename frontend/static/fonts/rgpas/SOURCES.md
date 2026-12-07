@@ -13,7 +13,7 @@ Display subset covers current Chinese headings. Rebuild when adding headings.
 
 - Upstream: https://raw.githubusercontent.com/google/fonts/main/ofl/notosanssc/NotoSansSC%5Bwght%5D.ttf
 - Source SHA-256: `a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da`
-- Output: `ui-sans.woff2` (145,496 bytes)
+- Output: `ui-sans.woff2` (145,336 bytes)
 
 ## RGPAS Manrope
 
@@ -25,4 +25,4 @@ Display subset covers current Chinese headings. Rebuild when adding headings.
 
 - Upstream: https://raw.githubusercontent.com/lxgw/LxgwWenKai/main/fonts/TTF/LXGWWenKai-Medium.ttf
 - Source SHA-256: `f4b8a34d1f838fe411540cb7c97b1c384ac9738a876c4104500bc42508b2312a`
-- Output: `display-wenkai.woff2` (12,368 bytes)
+- Output: `display-wenkai.woff2` (13,840 bytes)

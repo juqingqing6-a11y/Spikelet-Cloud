@@ -8,14 +8,14 @@
 }
 @font-face {
     font-family: "RGPAS Sans";
-    src: url("/static/fonts/rgpas/ui-sans.woff2") format("woff2");
+    src: url("/static/fonts/rgpas/ui-sans.woff2?v=20261207") format("woff2");
     font-style: normal;
     font-weight: 100 900;
     font-display: swap;
 }
 @font-face {
     font-family: "RGPAS WenKai";
-    src: url("/static/fonts/rgpas/display-wenkai.woff2") format("woff2");
+    src: url("/static/fonts/rgpas/display-wenkai.woff2?v=20261207") format("woff2");
     font-style: normal;
     font-weight: 500;
     font-display: swap;
@@ -247,6 +247,9 @@ html[lang="en"] .research-workspace #pic:empty::after { content: "Detection resu
 .research-batch .workflow-secondary > .col-md-2 .card-body { display: flex; flex-direction: column; justify-content: center; gap: 20px; }
 .research-batch .workflow-secondary > .col-md-2 .card-body > form { display: block !important; width: 100%; }
 .research-batch .workflow-secondary .form-group { width: 100%; margin-bottom: 0; }
+.research-batch .batch-actions { width: 100%; }
+.research-batch .batch-action-icon { display: block; flex: 0 0 18px; }
+.research-batch #set, .research-batch #button2 { gap: 8px; }
 .research-batch #button2 { width: 100% !important; margin: 0 !important; height: auto !important; line-height: 1.5 !important; }
 .research-batch #reset_div { width: 100%; float: none !important; margin: 16px 0 0 !important; }
 .research-batch #set { width: 100% !important; margin: 0 !important; border: 1px solid var(--line) !important; border-radius: 7px; background: #fff !important; color: #6e7b70 !important; font-size: 12px; min-height: 42px; }

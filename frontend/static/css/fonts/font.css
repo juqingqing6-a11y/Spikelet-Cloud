@@ -10,7 +10,8 @@
   font-display: block;
 }
 
-[class^="icon-"], [class*=" icon-"] {
+:is(.icon-add, .icon-album, .icon-favorite, .icon-file, .icon-gear,
+    .icon-like, .icon-search, .icon-transfer, .icon-trash, .icon-vault)::before {
   /* use !important to prevent issues with browser extensions that change fonts */
   font-family: 'myfont' !important;
   speak: never;

@@ -1,5 +1,17 @@
 # Rice Grain Phenotyping Analysis System
 
+## 后端启动
+
+```powershell
+cmd /c "cd backend && ..\.conda\python.exe manage.py runserver 127.0.0.1:8765 --settings=spike_test.settings_handoff"
+```
+
+## 前端启动
+
+```powershell
+Start-Process 'http://127.0.0.1:8765/'
+```
+
 ## 前端开发交接（2026-11-03）
 
 测试环境的完整前端快照现位于 [`frontend/`](frontend/README.md)：包含 Django HTML 模板、JavaScript、CSS、字体、界面图片和使用手册，以及页面入口、接口约定和文件哈希清单。前端优化人员请从 [交接说明](frontend/README.md) 开始；这些页面需要配合现有 Django 后端联调。本仓库原有模型代码及研究说明保留在下方。

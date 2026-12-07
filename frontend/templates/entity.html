@@ -332,7 +332,7 @@
                         window[action](item);
                     });
                 }
-                if (item.getAttribute('data-onclick').includes(pathname)) {
+                if (action && action.includes(pathname)) {
                     setActive(item);
                 }
             });
