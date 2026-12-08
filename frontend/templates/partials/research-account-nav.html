@@ -1,3 +1,9 @@
+<li class="item sidebar-link{% if section == 'catalog' %} active{% endif %}">
+    <a href="{% url 'adatabase' %}"{% if section == 'catalog' %} aria-current="page"{% endif %}>
+        <i class="icon icon-search" aria-hidden="true"></i>
+        <span data-ui-cn="种子资源库" data-ui-en="Rice genotype gallery">种子资源库</span>
+    </a>
+</li>
 {% if user_info.role == '0' or user_info.role == '1' %}
 <li class="item sidebar-link{% if section == 'account' %} active{% endif %}">
     <a href="{% if user_info.role == '0' %}/user_show/{% else %}/user_single/{% endif %}"{% if section == 'account' %} aria-current="page"{% endif %}>

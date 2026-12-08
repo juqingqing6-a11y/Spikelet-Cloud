@@ -421,9 +421,6 @@
                     <i class="icon icon-album"></i>批量处理
                 </li>
 
-                <li class="item" data-onclick="goToDatabase">
-                    <i class="icon icon-search" style="color: white"></i>种子资源库
-                </li>
 
                 {% include "partials/research-account-nav.html" with section="" %}
             </ul>
@@ -1006,10 +1003,6 @@
             // 跳转到批量处理页面
         }
 
-        function goToDatabase(element) {
-        setActive(element);
-        window.location.href = "/adatabase"
-        }
 
         function goToUserCenter(element) {
             setActive(element);

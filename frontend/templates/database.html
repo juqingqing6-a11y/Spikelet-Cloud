@@ -426,11 +426,8 @@
                     <i class="icon icon-album" style="color: white"></i>批量处理
                 </li>
 
-                <li class="item active" data-onclick="goToDatabase">
-                    <i class="icon icon-search" style="color: white"></i>种子资源库
-                </li>
 {#                <p>{{ role }}</p>#}
-                {% include "partials/research-account-nav.html" with section="" %}
+                {% include "partials/research-account-nav.html" with section="catalog" %}
             </ul>
         {% endblock %}
 
@@ -921,10 +918,6 @@
         // 跳转到批量处理页面
     }
 
-    function goToDatabase(element) {
-        setActive(element);
-        window.location.href = "/adatabase"
-    }
 
     function goToDatabase2(element) {
         setActive(element);
