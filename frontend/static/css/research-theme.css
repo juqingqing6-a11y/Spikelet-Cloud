@@ -128,8 +128,6 @@ html[lang="en"] .research-app .icon-text-container #text { font-size: 13px !impo
 .research-app .left-box .sidebar-identity span { margin-right: .4em; }
 .research-app .left-box hr { border-top: 1px solid #e8e8ed; margin: 25px 8px; width: auto; }
 .research-app .left-box #testAlert { white-space: normal; height: auto; min-height: 45px; color: #86868b; font-size: 11px; line-height: 1.7; }
-.research-sidebar-note { margin: auto 12px 0; padding-top: 75px; color: #86868b; font: 8px/1.9 var(--font-ui); letter-spacing: .1em; white-space: normal; }
-.research-sidebar-note::before { content: ""; display: block; width: 19px; border-top: 2px solid #c6a873; margin-bottom: 14px; }
 .research-app .right-box {
     margin-left: var(--sidebar);
     width: calc(100% - var(--sidebar)) !important;
@@ -161,7 +159,6 @@ html[lang="en"] .research-app .icon-text-container #text { font-size: 13px !impo
 .research-app .left-box[style*="55px"] .icon-text-container span#text,
 .research-app .left-box[style*="55px"] .icon-text-container::after,
 .research-app .left-box[style*="55px"] .research-nav-label,
-.research-app .left-box[style*="55px"] .research-sidebar-note { display: none; }
 .research-app .left-box[style*="55px"] li { padding: 0; justify-content: center; overflow: hidden; font-size: 0; }
 .research-app .left-box[style*="55px"] li span { display: none; }
 .research-app .left-box[style*="55px"] li .icon { margin: 0; font-size: 20px; }
@@ -225,11 +222,14 @@ html[lang="en"] .research-workspace #pic:empty::after { content: "Detection resu
 .research-workspace #button1 { width: auto !important; max-width: 100%; min-height: 42px; height: auto !important; font-size: 12px !important; }
 .research-workspace #button1 svg { width: 17px; height: 17px; flex-shrink: 0; }
 .research-workspace > svg, .research-workspace .workflow-row > svg { display: none !important; }
-.research-ui .research-footer { position: static !important; margin-top: auto; width: 100% !important; min-height: 64px; height: auto !important; padding: 17px 35px; background: transparent !important; border-top: 1px solid #f2f2f4; color: #86868b !important; }
-.research-ui .research-footer > div { margin: 0 !important; width: 100%; justify-content: flex-end; gap: 14px; }
-.research-ui .research-footer img { height: 25px !important; width: auto !important; object-fit: contain; margin: 0 !important; opacity: .7; }
-.research-ui .research-footer img:nth-child(2) { height: 27px !important; }
-.research-ui .research-footer span { font-size: 9px; line-height: 1.6; letter-spacing: .025em; }
+.research-ui .research-footer { margin-top: auto; width: 100%; padding: 13px 35px; border-top: 1px solid #e8ecdf; color: #676f69; }
+.research-footer .footer-credits { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 10px 16px; }
+.research-footer .footer-credits > :is(img, svg) { display: block; flex: none; width: auto; height: 30px; overflow: hidden; }
+/* Balance the circular seal with the much wider NIAB wordmark. */
+.research-footer .footer-credits > .footer-university { height: 38px; border-radius: 50%; }
+.research-footer .footer-credits > .footer-niab { height: 26px; }
+.research-footer .footer-copyright { font-size: 9px; line-height: 1.6; letter-spacing: .025em; }
+.research-footer .footer-copyright span { display: block; }
 
 /* Batch workspace retains all upload, SSE, reset and export controls. */
 .research-batch .research-workspace { padding-bottom: 22px; }
@@ -306,8 +306,6 @@ html[lang="en"] .research-auth-intro h1 { font-family: Georgia, "Times New Roman
 .research-specimen { margin: 4px -35px 0; width: calc(100% + 70px); max-width: 760px; }
 .research-specimen > img { display: block; width: 100%; height: auto; max-height: 340px; object-fit: contain; transition: transform .8s cubic-bezier(.22,1,.36,1); }
 .research-specimen figcaption { display: flex; justify-content: space-between; gap: 15px; margin: 0 35px; color: #86868b; font: 10px/1.5 var(--font-ui); padding-top: 0; }
-.research-auth-credit { display: flex; align-items: center; gap: 15px; color: #86868b; font-size: 9px; letter-spacing: .02em; padding-top: 28px; }
-.research-auth-credit > span:first-child { color: #6e6e73; letter-spacing: .1em; font-size: 10px; padding-right: 15px; border-right: 1px solid #d2d2d7; }
 .research-auth > .align-right { position: absolute; z-index: 10; top: 35px; right: 42px; color: var(--ink) !important; }
 .research-auth > .align-right ul { gap: 6px; }
 .research-auth > .container { grid-column: 2; grid-row: 1; align-self: center; justify-self: center; width: min(76%, 420px) !important; height: auto !important; padding: 70px 0; background: transparent !important; border-radius: 0 !important; margin: 0; }
@@ -438,7 +436,7 @@ html[lang="en"] .research-auth-intro h1 { font-family: Georgia, "Times New Roman
     .research-ui { --sidebar: 72px; }
     .research-app .left-box { padding: 23px 8px; }
     .research-app .icon-text-container h3 { justify-content: center; }
-    .research-app .icon-text-container span#text, .research-app .icon-text-container::after, .research-app .research-nav-label, .research-app .research-sidebar-note { display: none; }
+    .research-app .icon-text-container span#text, .research-app .icon-text-container::after, .research-app .research-nav-label { display: none; }
     .research-app .left-box li { font-size: 0; justify-content: center; padding: 0; overflow: hidden; }
     .research-app .left-box li span { display: none; }
     .research-app .left-box li .icon { margin: 0; font-size: 20px; }
@@ -449,7 +447,6 @@ html[lang="en"] .research-auth-intro h1 { font-family: Georgia, "Times New Roman
     .research-auth > .container { width: 82% !important; }
     .research-auth .container h2 { font-size: 23px; }
     .research-auth > .align-right { top: 28px; right: 28px; }
-    .research-auth-credit { flex-wrap: wrap; gap: 8px; }
     .research-heading { min-height: 0; }
     .research-auth-intro h1 { font-size: 47px; }
     .research-auth-description { font-size: 13px; }
@@ -506,7 +503,7 @@ html[lang="en"] .research-auth-intro h1 { font-family: Georgia, "Times New Roman
     html[lang="en"] .research-auth-story { padding-bottom: 72px; }
     .research-auth-description { font-size: 11px; }
     .research-auth .research-specimen { display: block; position: absolute; width: 190px; right: 6px; bottom: 7px; margin: 0; opacity: .85; }
-    .research-auth .research-specimen figcaption, .research-auth-credit { display: none; }
+    .research-auth .research-specimen figcaption { display: none; }
     .research-auth .research-auth-description { max-width: 190px; font-size: 12px; }
     .research-auth > .align-right { top: 32px; right: 25px; }
     .research-auth > .align-right #chinese, .research-auth > .align-right #english { color: #6e6e73 !important; font-size: 10px; }
@@ -600,7 +597,6 @@ html[lang="en"] .research-field-notes h2 { font-family: Georgia, serif; font-wei
 .research-field-notes dl > div { margin-bottom: 13px; }
 .research-field-notes dt { font-size: 12px; font-weight: 550; color: #5f6c51; margin-bottom: 4px; }
 .research-field-notes dd { margin: 0; font-size: 11px; font-weight: 400; line-height: 1.8; color: #6e7864; }
-.research-sidebar-note { padding-top: 28px; }
 .research-app .left-box[style*="55px"] .research-field-notes { display: none; }
 .research-single .research-workspace #pic:empty { gap: 9px; background: radial-gradient(ellipse at center, #f7f8f280 0, #fff 72%); }
 .research-single .research-workspace #pic:empty::before { width: 310px; max-width: 76%; height: 190px; background-image: url("/static/image/panicle-study.svg"); opacity: 1; animation: field-breathe 8s ease-in-out 2; }
